@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Val d'Europe - Business & Sérénité</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .bg-gradient-custom { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .city-card:hover { transform: translateY(-3px); transition: all 0.2s ease; }
+        .bar-grow { animation: growBar 1.5s ease-out forwards; transform-origin: left; }
+        @keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <header class="bg-gradient-custom text-white py-12 px-6 shadow-xl text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-yellow-500 uppercase mb-4">
+            votre business à grande vitesse
+        </h1>
+        <p class="text-xl text-slate-300 font-light italic">
+            "Rayonnez à l'international, respirez au quotidien."
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6 space-y-12">
+        
+        <section>
+            <h2 class="text-2xl font-bold border-b-4 border-yellow-500 inline-block mb-8 uppercase">Calculateur de proximité</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div id="city-list" class="space-y-3"></div>
+                <div class="md:col-span-2 bg-white rounded-3xl shadow-lg flex flex-col items-center justify-center p-10 text-center border border-slate-200 min-h-[400px]">
+                    <div id="display-content" class="space-y-6">
+                        <i class="fa-solid fa-earth-europe text-6xl text-slate-200"></i>
+                        <p class="text-slate-500 italic">Cliquez sur une destination pour voir le temps de trajet depuis le Val d'Europe.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white p-8 rounded-3xl shadow-lg border border-slate-200">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold">Coût du m² : L'Argument Compétitif</h2>
+                <p class="text-slate-600 mt-2 text-lg">Prix de vente moyen (€) du m² dans le résidentiel et bureaux premium (2025/2026).</p>
+            </div>
+            <div id="chart-container" class="max-w-4xl mx-auto space-y-4">
+                </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>© 2026 VAL D'EUROPE ATTRACTIVITÉ | 10 mn de Roissy-CDG | Hub TGV Interconnecté</p>
+    </footer>
+
+    <script>
+        // Data Destinations
+        const destinations = [
+            { city: "Londres", country: "Angleterre", time: "2h 15", mode: "Eurostar / TGV Direct" },
+            { city: "New York", country: "USA", time: "8h 10", mode: "TGV (10mn) + Vol Direct CDG" },
+            { city: "Pékin", country: "Chine", time: "10h 45", mode: "TGV (10mn) + Vol Direct CDG" },
+            { city: "Bruxelles", country: "Belgique", time: "1h 20", mode: "TGV Thalys Direct" },
+            { city: "Johannesburg", country: "Afrique du Sud", time: "10h 50", mode: "TGV (10mn) + Vol Direct CDG" }
+        ];
+
+        // Data Prix m2
+        const prices = [
+            { city: "Hong Kong", value: 38500, color: "bg-red-600" },
+            { city: "Londres", value: 26200, color: "bg-blue-600" },
+            { city: "Paris (Centre)", value: 14500, color: "bg-amber-700" },
+            { city: "Val d'Europe", value: 3900, color: "bg-yellow-500", special: true },
+            { city: "Johannesburg", value: 1950, color: "bg-green-600" }
+        ];
+
+        // Init Cities
+        const cityList = document.getElementById('city-list');
+        destinations.forEach((dest, i) => {
+            const div = document.createElement('div');
+            div.className = "city-card bg-white p-4 rounded-xl shadow cursor-pointer border-l-4 border-transparent hover:border-yellow-500 flex justify-between items-center transition-all";
+            div.innerHTML = `<div><span class="font-bold">${dest.city}</span><br><span class="text-xs text-slate-400">${dest.country}</span></div> <i class="fa-solid fa-chevron-right text-slate-300"></i>`;
+            div.onclick = () => {
+                document.getElementById('display-content').innerHTML = `
+                    <div class="animate-in fade-in zoom-in duration-300">
+                        <h3 class="text-4xl font-bold text-slate-800">${dest.city}</h3>
+                        <div class="text-7xl font-black text-yellow-500 my-4">${dest.time}</div>
+                        <p class="text-slate-500 mb-6 uppercase tracking-widest text-sm">Temps de trajet total</p>
+                        <div class="bg-slate-100 p-4 rounded-xl border-2 border-dashed border-slate-300 inline-block font-medium">
+                            <i class="fa-solid fa-train mr-2"></i> ${dest.mode}
+                        </div>
+                    </div>`;
+            };
+            cityList.appendChild(div);
+        });
+
+        // Init Chart
+        const chart = document.getElementById('chart-container');
+        const maxVal = Math.max(...prices.map(p => p.value));
+        prices.sort((a,b) => b.value - a.value).forEach(p => {
+            const width = (p.value / maxVal) * 100;
+            chart.innerHTML += `
+                <div class="flex items-center space-x-4">
+                    <div class="w-32 text-right text-sm font-semibold">${p.city}</div>
+                    <div class="flex-1 bg-slate-100 rounded-full h-5 relative overflow-hidden">
+                        <div class="bar-grow ${p.color} h-full" style="width: ${width}%"></div>
+                        <span class="absolute inset-y-0 right-2 flex items-center text-[10px] font-bold ${p.special ? 'text-slate-900' : 'text-slate-500'}">${p.value.toLocaleString()} €</span>
+                    </div>
+                </div>`;
+        });
+    </script>
+</body>
+</html>
